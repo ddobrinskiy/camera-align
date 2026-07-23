@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+server.log
+
+# calibration/debug captures — contain photos of the user, not for public repo
+test_frame_*.jpg
+calib_preview.jpg
+detect_test.jpg
+debug_shot.png
+verify_*.png
+verify_*.jpg

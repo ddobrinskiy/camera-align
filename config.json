@@ -1,0 +1,15 @@
+{
+  "cam_index": 0,
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "template_x": 1650,
+  "template_y": 50,
+  "template_w": 200,
+  "template_h": 750,
+  "target_x": 1650,
+  "target_y": 50,
+  "out_w": 1120,
+  "out_h": 880,
+  "base_crop_x": 295,
+  "base_crop_y": 0
+}
