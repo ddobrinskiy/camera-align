@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 server.log
+prod.log
 
 # calibration/debug captures — contain photos of the user, not for public repo
 test_frame_*.jpg

@@ -3,6 +3,9 @@ import json
 import sys
 
 CAM_INDEX = 0
+# pin an explicit resolution request so it doesn't silently negotiate a
+# different mode (e.g. 720p) depending on what else has the camera open
+REQUEST_W, REQUEST_H = 1920, 1080
 
 # bbox around the mirror's left edge: x, y, w, h
 X, Y, W, H = (int(a) for a in (sys.argv[1:5] if len(sys.argv) > 4 else (1470, 100, 150, 750)))
@@ -10,9 +13,15 @@ X, Y, W, H = (int(a) for a in (sys.argv[1:5] if len(sys.argv) > 4 else (1470, 10
 FACE_CX, FACE_CY = (int(a) for a in (sys.argv[5:7] if len(sys.argv) > 6 else (855, 415)))
 
 # output crop size for the OBS virtual cam (must leave room to shift for drift correction)
-OUT_W, OUT_H = 1120, 880
+OUT_W, OUT_H = (int(a) for a in (sys.argv[7:9] if len(sys.argv) > 8 else (1120, 880)))
+# the macOS virtual-cam pixel buffer requires width to be a multiple of 32
+# (a CVPixelBuffer/IOSurface row-alignment constraint); otherwise every frame
+# is rejected with "Pixel buffer size mismatch". Height has no such constraint.
+OUT_W = (OUT_W // 32) * 32
 
 cap = cv2.VideoCapture(CAM_INDEX)
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, REQUEST_W)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, REQUEST_H)
 if not cap.isOpened():
     print("FAILED to open camera")
     sys.exit(1)

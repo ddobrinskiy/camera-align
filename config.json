@@ -8,8 +8,8 @@
   "template_h": 750,
   "target_x": 1650,
   "target_y": 50,
-  "out_w": 1120,
-  "out_h": 880,
-  "base_crop_x": 295,
+  "out_w": 1600,
+  "out_h": 1000,
+  "base_crop_x": 125,
   "base_crop_y": 0
 }

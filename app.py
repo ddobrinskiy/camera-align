@@ -18,7 +18,7 @@ _latest_status = {"ready": False}
 
 def _capture_loop():
     global _latest_jpeg, _latest_status
-    cap = cv2.VideoCapture(tracker.CONFIG["cam_index"])
+    cap = tracker.open_camera()
     for _ in range(10):
         cap.read()  # warmup
 

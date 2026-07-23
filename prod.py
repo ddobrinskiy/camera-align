@@ -2,6 +2,7 @@ import os
 import time
 
 import cv2
+import numpy as np
 import pyvirtualcam
 from pyvirtualcam import PixelFormat
 
@@ -13,11 +14,18 @@ CONFIG = tracker.CONFIG
 
 
 def main():
-    cap = cv2.VideoCapture(CONFIG["cam_index"])
+    cap = tracker.open_camera()
     if not cap.isOpened():
         raise SystemExit("failed to open camera")
     for _ in range(10):
-        cap.read()  # warmup
+        ok, frame = cap.read()  # warmup
+
+    if not ok or frame.shape[1] != CONFIG["frame_w"] or frame.shape[0] != CONFIG["frame_h"]:
+        raise SystemExit(
+            f"camera returned {frame.shape[1]}x{frame.shape[0]}, expected "
+            f"{CONFIG['frame_w']}x{CONFIG['frame_h']} (calibrated resolution). "
+            "Close other apps that might be using the camera and retry, or re-run calibrate.py."
+        )
 
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     out_w, out_h = CONFIG["out_w"], CONFIG["out_h"]
@@ -46,7 +54,9 @@ def main():
                       f"crop=({current_crop[0]},{current_crop[1]})")
 
             x, y, w, h = current_crop
-            cropped = frame[y:y + h, x:x + w]
+            # column-cropping breaks row-major contiguity; pyvirtualcam's native
+            # backend reads the raw buffer, so a strided view here corrupts the frame
+            cropped = np.ascontiguousarray(frame[y:y + h, x:x + w])
             cam.send(cropped)
             cam.sleep_until_next_frame()
 

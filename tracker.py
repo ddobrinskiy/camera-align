@@ -7,6 +7,20 @@ import numpy as np
 with open("config.json") as f:
     CONFIG = json.load(f)
 
+
+def open_camera():
+    """Open the configured camera, pinned to the calibrated resolution.
+
+    Without explicitly setting width/height, AVFoundation can negotiate a
+    different (e.g. 720p) mode depending on what else has the camera open,
+    which silently breaks template matching (wrong scale) and crop math
+    (frame smaller than the calibrated crop).
+    """
+    cap = cv2.VideoCapture(CONFIG["cam_index"])
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, CONFIG["frame_w"])
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, CONFIG["frame_h"])
+    return cap
+
 TEMPLATE = cv2.imread("template.png", cv2.IMREAD_COLOR)
 TEMPLATE_GRAY = cv2.cvtColor(TEMPLATE, cv2.COLOR_BGR2GRAY)
 TW, TH = CONFIG["template_w"], CONFIG["template_h"]
@@ -126,7 +140,7 @@ def detect(frame):
 
 
 if __name__ == "__main__":
-    cap = cv2.VideoCapture(CONFIG["cam_index"])
+    cap = open_camera()
     for _ in range(10):
         cap.read()
     ok, frame = cap.read()
